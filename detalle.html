@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle — Fantasy Shop</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVEGACIÓN
+════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <nav class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-rune">🏰</span>
+      Fantasy Shop
+    </a>
+    <div class="nav-links">
+      <a href="index.html">← Volver a Tienda</a>
+      <span class="nav-badge">Algoritmos & EDD</span>
+    </div>
+  </nav>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════
+     CONTENIDO (se llena dinámicamente)
+════════════════════════════════════════════════════════ -->
+<div id="app-detalle">
+  <!-- Cargando... -->
+  <div class="detalle-layout" style="text-align:center;padding-top:80px;color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem;">
+    Buscando registro por clave…
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-text">
+      Fantasy Shop · Trabajo práctico de <span>Algoritmos y Estructura de Datos</span> ·
+      Conceptos de Registro y Clave
+    </p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════════════ -->
+<script src="datos.js"></script>
+<script>
+// ─────────────────────────────────────────────────────────
+//  PASO 1: Obtener la CLAVE desde la URL
+//  La URL viene en forma: detalle.html?id=1001
+//  Esto demuestra cómo se usa la clave para recuperar un registro
+// ─────────────────────────────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+const clave  = parseInt(params.get("id"), 10);   // ★ CLAVE leída de la URL
+
+// ─────────────────────────────────────────────────────────
+//  PASO 2: Buscar el registro por su CLAVE — O(1)
+// ─────────────────────────────────────────────────────────
+const producto = buscarPorClave(clave);   // función definida en datos.js
+
+// ─────────────────────────────────────────────────────────
+//  PASO 3: Renderizar o mostrar error
+// ─────────────────────────────────────────────────────────
+const app = document.getElementById("app-detalle");
+
+if (!producto) {
+  app.innerHTML = `
+    <div class="detalle-layout">
+      <div class="empty-state" style="padding:80px 0">
+        <div class="empty-icon">🔍</div>
+        <p>No se encontró ningún registro con la clave: <strong style="color:var(--gold)">${clave || "inválida"}</strong></p>
+        <br/>
+        <a href="index.html" class="btn-ver" style="display:inline-block;margin-top:16px">← Volver a la tienda</a>
+      </div>
+    </div>`;
+} else {
+  document.title = `${producto.nombre} — Fantasy Shop`;
+
+  // Productos relacionados (misma categoría, distinta clave)
+  const relacionados = PRODUCTOS
+    .filter(p => p.categoria === producto.categoria && p.id !== producto.id)
+    .slice(0, 3);
+
+  const rarezaIcon = {
+    "Común":"○","Raro":"◆","Épico":"◈","Legendario":"★","Mítico":"✦"
+  }[producto.rareza] || "○";
+
+  const stockClass = producto.stock <= 2 ? "bajo" : producto.stock <= 10 ? "medio" : "alto";
+  const stockLabel = producto.stock <= 2
+    ? `⚠ ¡Solo ${producto.stock} disponibles!`
+    : `${producto.stock} unidades disponibles`;
+
+  // Generar filas de la tabla hash simulada (5 entradas alrededor de la actual)
+  function hashRows() {
+    const indices = [-2,-1,0,1,2];
+    return indices.map(offset => {
+      const idx = PRODUCTOS.indexOf(producto) + offset;
+      if (idx < 0 || idx >= PRODUCTOS.length) {
+        return `<div class="hash-row">
+                  <span class="hash-index">[${idx >= 0 ? idx : "—"}]</span>
+                  <span class="hash-arrow">→</span>
+                  <span style="color:#333">null</span>
+                </div>`;
+      }
+      const p = PRODUCTOS[idx];
+      const esActual = p.id === producto.id;
+      return `<div class="hash-row">
+        <span class="hash-index">[${idx}]</span>
+        <span class="hash-arrow">→</span>
+        <span class="${esActual ? 'hash-key hash-current' : 'hash-key'}">${p.id}</span>
+        <span class="hash-colon">:</span>
+        <span class="${esActual ? 'hash-current' : 'hash-name'}">"${p.nombre}"</span>
+        ${esActual ? '<span class="hash-note"> ← registro actual</span>' : ''}
+      </div>`;
+    }).join("");
+  }
+
+  // Tarjeta mini para relacionados
+  function miniCard(p) {
+    const sc = p.stock <= 2 ? "bajo" : p.stock <= 10 ? "medio" : "alto";
+    return `
+    <article class="card">
+      <div class="card-header">
+        <span class="card-icono">${p.icono}</span>
+        <div class="card-meta">
+          <p class="card-categoria">${p.categoria}</p>
+          <h3 class="card-nombre">${p.nombre}</h3>
+        </div>
+        <span class="badge-rareza ${p.rareza}">${p.rareza}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-registro">
+          <div class="reg-titulo">Registro: Producto</div>
+          <div class="reg-fila">
+            <span class="reg-campo es-clave">★ id</span>
+            <span class="reg-sep">:</span>
+            <span class="reg-valor clave-val">${p.id}</span>
+            <span class="reg-tipo">Clave</span>
+          </div>
+          <div class="reg-fila">
+            <span class="reg-campo">  precio</span>
+            <span class="reg-sep">:</span>
+            <span class="reg-valor">${p.precio.toLocaleString("es-AR")}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="precio">${p.precio.toLocaleString("es-AR")} 💰</span>
+        <span class="stock-indicator ${sc}">${p.stock} uds.</span>
+        <a href="detalle.html?id=${p.id}" class="btn-ver">Ver →</a>
+      </div>
+    </article>`;
+  }
+
+  app.innerHTML = `
+  <div class="detalle-layout">
+
+    <!-- BREADCRUMB -->
+    <nav class="breadcrumb">
+      <a href="index.html">Fantasy Shop</a>
+      <span class="sep">/</span>
+      <a href="index.html?cat=${encodeURIComponent(producto.categoria)}">${producto.categoria}</a>
+      <span class="sep">/</span>
+      <span>${producto.nombre}</span>
+    </nav>
+
+    <!-- HERO DEL PRODUCTO -->
+    <div class="detalle-hero">
+
+      <div class="detalle-icono-box">
+        <span class="detalle-icono">${producto.icono}</span>
+        <span class="badge-rareza ${producto.rareza}" style="font-size:0.75rem;padding:5px 14px">
+          ${rarezaIcon} ${producto.rareza}
+        </span>
+        <span class="stock-indicator ${stockClass}" style="font-size:0.70rem">${stockLabel}</span>
+      </div>
+
+      <div class="detalle-info">
+        <div class="detalle-eyebrow">
+          <span>📦 ${producto.categoria}</span>
+          <span style="color:#333">·</span>
+          <span style="font-family:var(--font-mono)">ID: <span style="color:var(--gold)">${producto.id}</span></span>
+        </div>
+
+        <h1 class="detalle-nombre">${producto.nombre}</h1>
+
+        <p class="detalle-desc">${producto.descripcion}</p>
+
+        <div class="detalle-efecto">⚡ Efecto: ${producto.efecto}</div>
+
+        <div class="detalle-precio-box">
+          <div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);display:block;letter-spacing:0.1em">PRECIO (monedas de oro)</span>
+            <span class="detalle-precio">${producto.precio.toLocaleString("es-AR")} 💰</span>
+          </div>
+          <button class="btn-comprar" onclick="alert('¡${producto.nombre} añadido a la bolsa de aventurero!')">
+            Añadir a la bolsa
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         PANEL: ESTRUCTURA DEL REGISTRO COMPLETO
+         Aquí se muestra TODOS los campos del registro
+    ══════════════════════════════════════════════ -->
+    <section class="registro-detalle">
+      <div class="reg-header">
+        <h2>📦 Registro Completo del Producto</h2>
+        <span class="edu-tag">Algoritmos & EDD · Unidad: Registros</span>
+      </div>
+
+      <div class="reg-body">
+
+        <!-- Campo: id (CLAVE) -->
+        <div class="reg-campo-item es-clave">
+          <span class="clave-badge">★ CLAVE</span>
+          <div class="rci-nombre key-color">id</div>
+          <div class="rci-tipo">: Entero</div>
+          <div class="rci-valor key-val">${producto.id}</div>
+        </div>
+
+        <!-- Campo: nombre -->
+        <div class="reg-campo-item">
+          <div class="rci-nombre">nombre</div>
+          <div class="rci-tipo">: Cadena</div>
+          <div class="rci-valor">${producto.nombre}</div>
+        </div>
+
+        <!-- Campo: categoria -->
+        <div class="reg-campo-item">
+          <div class="rci-nombre">categoria</div>
+          <div class="rci-tipo">: Cadena</div>
+          <div class="rci-valor">${producto.categoria}</div>
+        </div>
+
+        <!-- Campo: precio -->
+        <div class="reg-campo-item">
+          <div class="rci-nombre">precio</div>
+          <div class="rci-tipo">: Real</div>
+          <div class="rci-valor">${producto.precio.toLocaleString("es-AR")}</div>
+        </div>
+
+        <!-- Campo: rareza -->
+        <div class="reg-campo-item">
+          <div class="rci-nombre">rareza</div>
+          <div class="rci-tipo">: Cadena</div>
+          <div class="rci-valor">
+            <span class="badge-rareza ${producto.rareza}">${rarezaIcon} ${producto.rareza}</span>
+          </div>
+        </div>
+
+        <!-- Campo: stock -->
+        <div class="reg-campo-item">
+          <div class="rci-nombre">stock</div>
+          <div class="rci-tipo">: Entero</div>
+          <div class="rci-valor">${producto.stock}</div>
+        </div>
+
+        <!-- Campo: efecto -->
+        <div class="reg-campo-item" style="grid-column: 1/-1">
+          <div class="rci-nombre">efecto</div>
+          <div class="rci-tipo">: Cadena</div>
+          <div class="rci-valor" style="font-size:0.85rem;color:var(--teal)">${producto.efecto}</div>
+        </div>
+
+        <!-- Campo: descripcion -->
+        <div class="reg-campo-item" style="grid-column: 1/-1">
+          <div class="rci-nombre">descripcion</div>
+          <div class="rci-tipo">: Cadena</div>
+          <div class="rci-valor" style="font-size:0.88rem;font-style:italic;color:var(--text-secondary)">${producto.descripcion}</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         PANEL: TABLA HASH (índice por clave)
+         Muestra cómo la clave permite acceso O(1)
+    ══════════════════════════════════════════════ -->
+    <section class="hash-table-section">
+      <div class="hash-header">
+        <h2>🔑 Tabla de Índice por Clave (Hash)</h2>
+        <span class="edu-tag">Búsqueda O(1)</span>
+      </div>
+      <div class="hash-body">
+        <div class="reg-titulo" style="margin-bottom:12px;font-size:0.65rem;color:var(--text-muted);letter-spacing:0.1em">
+          INDICE_POR_CLAVE — fragmento alrededor del registro actual
+        </div>
+        ${hashRows()}
+        <br/>
+        <span class="hash-note">
+          // La clave ${producto.id} apunta DIRECTAMENTE a "${producto.nombre}" sin recorrer toda la lista.
+          // Complejidad: O(1) — tiempo constante independiente del tamaño de la colección.
+        </span>
+      </div>
+    </section>
+
+    <!-- PRODUCTOS RELACIONADOS -->
+    ${relacionados.length > 0 ? `
+    <section class="relacionados">
+      <h2>Otros ${producto.categoria}s</h2>
+      <div class="relacionados-grid">
+        ${relacionados.map(miniCard).join("")}
+      </div>
+    </section>` : ""}
+
+  </div>`;
+}
+</script>
+</body>
+</html>

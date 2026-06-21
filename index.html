@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fantasy Shop — Tienda de Artefactos Arcanos</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVEGACIÓN
+════════════════════════════════════════════════════════════ -->
+<header class="site-header">
+  <nav class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-rune">🏰</span>
+      Fantasy Shop
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Tienda</a>
+      <a href="#edu-seccion">Conceptos</a>
+      <span class="nav-badge">Algoritmos & EDD</span>
+    </div>
+  </nav>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <p class="hero-eyebrow">⚗️ Artefactos Arcanos del Reino</p>
+  <h1>El Bazar de los<br /><span>Aventureros</span></h1>
+  <p class="hero-desc">
+    Explora nuestra colección de objetos mágicos, armas legendarias y pociones místicas.
+    Cada producto es un <em>registro</em> con su propia <em>clave</em> de identificación.
+  </p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL EDUCATIVO — REGISTRO y CLAVE
+════════════════════════════════════════════════════════════ -->
+<section class="edu-panel" id="edu-seccion">
+  <div class="edu-panel-inner">
+
+    <div class="edu-panel-header">
+      <h2>📚 Conceptos de la Unidad</h2>
+      <span class="edu-tag">Unidad: Registros y Claves</span>
+      <span class="edu-tag">Algoritmos & Estructura de Datos</span>
+    </div>
+
+    <div class="edu-grid">
+
+      <!-- REGISTRO -->
+      <div class="edu-block registro">
+        <p class="edu-block-title">Concepto #1</p>
+        <h3>📦 Registro (Record)</h3>
+        <p>
+          Un <strong>registro</strong> es una estructura de datos que agrupa un conjunto de
+          campos (también llamados atributos) relacionados bajo un mismo nombre.
+          Cada campo tiene un <strong>nombre</strong>, un <strong>tipo</strong> y un <strong>valor</strong>.
+          En este proyecto, cada producto de la tienda es un registro.
+        </p>
+        <div class="edu-code">
+<span class="c-comment">// Definición del tipo Registro "Producto"</span>
+<span class="c-struct">tipo</span> Producto = <span class="c-struct">registro</span> {
+  <span class="c-star">★</span> <span class="c-key">id</span>         : <span class="c-type">Entero</span>   <span class="c-comment">// CLAVE PRIMARIA</span>
+    <span class="c-key">nombre</span>     : <span class="c-type">Cadena</span>
+    <span class="c-key">categoria</span>  : <span class="c-type">Cadena</span>
+    <span class="c-key">precio</span>     : <span class="c-type">Real</span>
+    <span class="c-key">rareza</span>     : <span class="c-type">Cadena</span>
+    <span class="c-key">stock</span>      : <span class="c-type">Entero</span>
+}
+        </div>
+      </div>
+
+      <!-- CLAVE -->
+      <div class="edu-block clave">
+        <p class="edu-block-title">Concepto #2</p>
+        <h3>🔑 Clave (Key)</h3>
+        <p>
+          La <strong>clave</strong> es el campo (o conjunto de campos) que identifica de manera
+          <strong>única e irrepetible</strong> a cada registro dentro de una colección.
+          Permite búsquedas en <strong>O(1)</strong> con tablas hash o <strong>O(log n)</strong>
+          con árboles. En este proyecto el campo <code style="color:var(--gold)">id</code> es la clave.
+        </p>
+        <div class="edu-code">
+<span class="c-comment">// Búsqueda por CLAVE — O(1) con tabla hash</span>
+<span class="c-struct">función</span> <span class="c-key">buscarPorClave</span>(<span class="c-val">id</span>: Entero): Producto
+  <span class="c-struct">retornar</span> INDICE[<span class="c-val">id</span>]  <span class="c-comment">// acceso directo</span>
+<span class="c-struct">fin función</span>
+
+<span class="c-comment">// Ejemplo de uso:</span>
+producto ← <span class="c-key">buscarPorClave</span>(<span class="c-val">1006</span>)
+<span class="c-comment">// → "Orbe del Caos Primordial"</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ESTADÍSTICAS
+════════════════════════════════════════════════════════════ -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-item">
+    <span class="stat-label">Total Registros</span>
+    <span class="stat-value" id="stat-total">—</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Mostrando</span>
+    <span class="stat-value" id="stat-visible">—</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Precio Promedio</span>
+    <span class="stat-value" id="stat-precio">—</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Stock Total</span>
+    <span class="stat-value" id="stat-stock">—</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONTROLES DE FILTRO / ORDEN
+════════════════════════════════════════════════════════════ -->
+<div class="controles">
+  <span class="controles-label">Filtrar:</span>
+  <button class="btn-filtro activo" data-filtro="Todos" onclick="filtrar(this)">Todos</button>
+  <button class="btn-filtro" data-filtro="Arma"      onclick="filtrar(this)">⚔️ Arma</button>
+  <button class="btn-filtro" data-filtro="Armadura"  onclick="filtrar(this)">🛡️ Armadura</button>
+  <button class="btn-filtro" data-filtro="Poción"    onclick="filtrar(this)">🧪 Poción</button>
+  <button class="btn-filtro" data-filtro="Libro"     onclick="filtrar(this)">📖 Libro</button>
+  <button class="btn-filtro" data-filtro="Accesorio" onclick="filtrar(this)">🔮 Accesorio</button>
+  <button class="btn-filtro" data-filtro="Artefacto" onclick="filtrar(this)">🌀 Artefacto</button>
+  <span class="controles-sep"></span>
+  <button class="btn-orden" onclick="ordenar('precio')">💰 Precio ↕</button>
+  <button class="btn-orden" onclick="ordenar('nombre')">🔤 Nombre ↕</button>
+  <button class="btn-orden" onclick="ordenar('id')">🔑 ID (Clave) ↕</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     GRID DE PRODUCTOS
+════════════════════════════════════════════════════════════ -->
+<main class="productos-grid" id="productos-grid">
+  <!-- Las tarjetas se generan dinámicamente desde datos.js -->
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-text">
+      Fantasy Shop · Trabajo práctico de <span>Algoritmos y Estructura de Datos</span> ·
+      Conceptos de Registro y Clave — Unidad 3
+    </p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════════════════ -->
+<script src="datos.js"></script>
+<script>
+// ──────────────────────────────────────────────────────────
+//  Estado de la aplicación
+// ──────────────────────────────────────────────────────────
+let filtroActivo  = "Todos";
+let ordenCampo    = "id";
+let ordenAsc      = true;
+let productosMostrados = [...PRODUCTOS];
+
+// ──────────────────────────────────────────────────────────
+//  RENDERIZADO DE UNA TARJETA (cada tarjeta visualiza el registro)
+// ──────────────────────────────────────────────────────────
+function renderTarjeta(p) {
+  const stockClass = p.stock <= 2 ? "bajo" : p.stock <= 10 ? "medio" : "alto";
+  const stockLabel = p.stock <= 2 ? `⚠ Solo ${p.stock}` : p.stock <= 10 ? `${p.stock} uds.` : `${p.stock} uds.`;
+  const rarezaClass = p.rareza.replace("é","e").replace("í","i"); // safe class name
+  const rarezaIcon = {
+    "Común":"○","Raro":"◆","Épico":"◈","Legendario":"★","Mítico":"✦"
+  }[p.rareza] || "○";
+
+  return `
+  <article class="card" id="card-${p.id}">
+    <div class="card-header">
+      <span class="card-icono">${p.icono}</span>
+      <div class="card-meta">
+        <p class="card-categoria">${p.categoria}</p>
+        <h3 class="card-nombre">${p.nombre}</h3>
+      </div>
+      <span class="badge-rareza ${p.rareza}">${rarezaIcon} ${p.rareza}</span>
+    </div>
+
+    <div class="card-body">
+      <p class="card-desc">${p.descripcion}</p>
+
+      <p class="card-efecto">⚡ ${p.efecto}</p>
+
+      <!-- VISUALIZACIÓN DEL REGISTRO con clave destacada -->
+      <div class="card-registro">
+        <div class="reg-titulo">Registro: Producto</div>
+        <div class="reg-fila">
+          <span class="reg-campo es-clave">★ id</span>
+          <span class="reg-sep">:</span>
+          <span class="reg-valor clave-val">${p.id}</span>
+          <span class="reg-tipo">Clave</span>
+        </div>
+        <div class="reg-fila">
+          <span class="reg-campo">  nombre</span>
+          <span class="reg-sep">:</span>
+          <span class="reg-valor">"${p.nombre.split(" ").slice(0,3).join(" ")}…"</span>
+        </div>
+        <div class="reg-fila">
+          <span class="reg-campo">  precio</span>
+          <span class="reg-sep">:</span>
+          <span class="reg-valor">${p.precio}</span>
+        </div>
+        <div class="reg-fila">
+          <span class="reg-campo">  stock</span>
+          <span class="reg-sep">:</span>
+          <span class="reg-valor">${p.stock}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div>
+        <span class="precio-unit">💰 Monedas de Oro</span>
+        <span class="precio">${p.precio.toLocaleString("es-AR")}</span>
+      </div>
+      <span class="stock-indicator ${stockClass}">${stockLabel}</span>
+      <a href="detalle.html?id=${p.id}" class="btn-ver">Ver detalle →</a>
+    </div>
+  </article>`;
+}
+
+// ──────────────────────────────────────────────────────────
+//  RENDER de todos los productos
+// ──────────────────────────────────────────────────────────
+function renderizar() {
+  const grid = document.getElementById("productos-grid");
+
+  if (productosMostrados.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <p>No se encontraron productos con ese filtro.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = productosMostrados.map(renderTarjeta).join("");
+  actualizarStats();
+}
+
+// ──────────────────────────────────────────────────────────
+//  FILTRAR por categoría
+// ──────────────────────────────────────────────────────────
+function filtrar(btn) {
+  filtroActivo = btn.dataset.filtro;
+
+  // Actualizar botones activos
+  document.querySelectorAll(".btn-filtro").forEach(b => b.classList.remove("activo"));
+  btn.classList.add("activo");
+
+  // Aplicar filtro
+  let base = filtroActivo === "Todos"
+    ? [...PRODUCTOS]
+    : PRODUCTOS.filter(p => p.categoria === filtroActivo);
+
+  // Mantener el orden actual
+  productosMostrados = ordenarArray(base, ordenCampo, ordenAsc);
+  renderizar();
+}
+
+// ──────────────────────────────────────────────────────────
+//  ORDENAR por campo
+// ──────────────────────────────────────────────────────────
+function ordenar(campo) {
+  if (ordenCampo === campo) {
+    ordenAsc = !ordenAsc;
+  } else {
+    ordenCampo = campo;
+    ordenAsc = true;
+  }
+  productosMostrados = ordenarArray(productosMostrados, campo, ordenAsc);
+  renderizar();
+}
+
+function ordenarArray(arr, campo, asc) {
+  return [...arr].sort((a, b) => {
+    if (a[campo] < b[campo]) return asc ? -1 : 1;
+    if (a[campo] > b[campo]) return asc ?  1 : -1;
+    return 0;
+  });
+}
+
+// ──────────────────────────────────────────────────────────
+//  ESTADÍSTICAS
+// ──────────────────────────────────────────────────────────
+function actualizarStats() {
+  document.getElementById("stat-total").textContent   = PRODUCTOS.length;
+  document.getElementById("stat-visible").textContent = productosMostrados.length;
+
+  const promedio = productosMostrados.length
+    ? Math.round(productosMostrados.reduce((s, p) => s + p.precio, 0) / productosMostrados.length)
+    : 0;
+  document.getElementById("stat-precio").textContent  = promedio.toLocaleString("es-AR") + " 💰";
+
+  const totalStock = productosMostrados.reduce((s, p) => s + p.stock, 0);
+  document.getElementById("stat-stock").textContent   = totalStock;
+}
+
+// ──────────────────────────────────────────────────────────
+//  INICIO
+// ──────────────────────────────────────────────────────────
+productosMostrados = [...PRODUCTOS];
+renderizar();
+</script>
+</body>
+</html>
